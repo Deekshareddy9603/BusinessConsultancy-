@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Hub - Operations Terminal</title>
+    <link rel="icon" href="./assets/white.webp">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           CLIENT PORTAL PREMIUM COLOR PRESETS
+           ========================================================================== */
+        :root {
+            --sidebar-navy: #0f172a;
+            --portal-blue: #2e7d32;
+            --dark-blue: #1b5e20;
+            --accent-silver: #cbd5e1;
+            --bg-canvas: #f8fafc;
+            --card-surface: #ffffff;
+            --text-title: #0f172a;
+            --text-body: #475569;
+            --border-light: #e2e8f0;
+            --state-success: #10b981;
+            --state-alert: #f97316;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-canvas);
+            color: var(--text-title);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           CATEGORIZED STATIC LEFT SIDEBAR
+           ========================================================================== */
+        .constant-sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-navy);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            box-shadow: 5px 0 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 30px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sidebar-brand i {
+            font-size: 24px;
+            color: var(--portal-blue);
+        }
+
+        .sidebar-brand span {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            color: var(--accent-silver);
+            text-transform: uppercase;
+            font-weight: 700;
+            border-left: 1px solid rgba(255,255,255,0.2);
+            padding-left: 10px;
+        }
+
+        .sidebar-menu-scroller {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px 16px;
+        }
+
+        .sidebar-menu-scroller::-webkit-scrollbar {
+            width: 4px;
+        }
+        .sidebar-menu-scroller::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+        }
+
+        .sidebar-menu-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* Category Label Groupings */
+        .sidebar-group-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(148, 163, 184, 0.45);
+            font-weight: 700;
+            padding: 18px 14px 6px 14px;
+            user-select: none;
+        }
+
+        .sidebar-group-label:first-of-type {
+            padding-top: 5px;
+        }
+
+        .menu-section-node {
+            width: 100%;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            border-radius: 10px;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: all 0.25s ease;
+            gap: 14px;
+        }
+
+        .menu-section-node i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-section-node:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+        }
+
+        .menu-section-node.active-section {
+            background: var(--portal-blue);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            padding: 20px 16px 25px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-system-kill {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-system-kill:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Mobile Overlay Backdrop */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+        }
+
+        /* ==========================================================================
+           WORKSPACE CANVAS DESKTOP WINDOW
+           ========================================================================== */
+        .workspace-canvas {
+            flex-grow: 1;
+            margin-left: var(--sidebar-width);
+            padding: 40px;
+            max-width: 1400px;
+            width: calc(100% - var(--sidebar-width));
+            transition: all 0.3s ease;
+        }
+
+        .matrix-action-header {
+            background: var(--card-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.01);
+            gap: 20px;
+        }
+
+        .identity-profile-cluster {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .mobile-hamburger-trigger {
+            display: none;
+            background: #f1f5f9;
+            border: 1px solid var(--border-light);
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            color: var(--sidebar-navy);
+            transition: all 0.2s ease;
+        }
+
+        .mobile-hamburger-trigger:hover {
+            background: #e2e8f0;
+        }
+
+        .identity-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--portal-blue), var(--dark-blue));
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .identity-meta h4 { font-size: 14px; font-weight: 700; }
+        .identity-meta p { font-size: 11px; color: var(--text-body); }
+
+        .right-side-action-matrix {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-matrix-action {
+            background: #f1f5f9;
+            border: 1px solid var(--border-light);
+            color: var(--text-title);
+            padding: 10px 16px;
+            font-size: 12.5px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-matrix-action:hover {
+            background: #e2e8f0;
+            border-color: var(--portal-blue);
+        }
+
+        .btn-matrix-action.silver-accent {
+            background: #f8fafc;
+            border-color: var(--border-light);
+            color: var(--text-body);
+        }
+
+        .btn-matrix-action.silver-accent:hover {
+            background: var(--sidebar-navy);
+            color: #ffffff;
+        }
+
+        .btn-matrix-action.primary-matrix-trigger {
+            background: var(--portal-blue);
+            color: #ffffff;
+            border: none;
+        }
+
+        .btn-matrix-action.primary-matrix-trigger:hover {
+            background: var(--dark-blue);
+        }
+
+        /* Active Display Mechanics */
+        .content-panel {
+            display: none;
+        }
+
+        .content-panel.active-panel-frame {
+            display: block;
+        }
+
+        .panel-headline {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--sidebar-navy);
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 15px;
+        }
+
+        /* ==========================================================================
+           GRID & MEDIA PANELS
+           ========================================================================== */
+        .summary-quad-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .quad-card {
+            background: var(--card-surface);
+            padding: 24px;
+            border-radius: 14px;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.01);
+        }
+
+        .quad-card span {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-body);
+            letter-spacing: 0.5px;
+        }
+
+        .quad-card h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+
+        .chart-grid-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .graph-display-card {
+            background: var(--card-surface);
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.01);
+            overflow: hidden;
+        }
+
+        .graph-display-card h4 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--sidebar-navy);
+            text-transform: uppercase;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        /* Grid Image Alignment Block */
+        .media-showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 25px;
+            margin-bottom: 35px;
+        }
+
+        .showcase-media-card {
+            background: var(--card-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.01);
+        }
+
+        .showcase-img-wrapper {
+            width: 100%;
+            height: 200px;
+            position: relative;
+        }
+
+        .showcase-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .showcase-details {
+            padding: 20px;
+        }
+
+        .showcase-details h5 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--sidebar-navy);
+        }
+
+        .showcase-details p {
+            font-size: 13px;
+            color: var(--text-body);
+            line-height: 1.5;
+        }
+
+        /* Mixed text and image structure balance rules */
+        .split-explanation-box {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .explanation-text-node {
+            background: var(--card-surface);
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .explanation-text-node h3 {
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            color: var(--sidebar-navy);
+        }
+
+        .explanation-text-node p {
+            color: var(--text-body);
+            font-size: 14.5px;
+            line-height: 1.6;
+        }
+
+        .explanation-media-node {
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+            min-height: 260px;
+        }
+
+        .explanation-media-node img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ==========================================================================
+           DATA SYSTEM TABLES
+           ========================================================================== */
+        .data-table-container {
+            background: var(--card-surface);
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            overflow-x: auto;
+            margin-bottom: 35px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 16px 24px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-body);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-light);
+            text-align: left;
+        }
+
+        td {
+            padding: 18px 24px;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .status-badge-capsule {
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-badge-capsule.active { background: #d1fae5; color: #065f46; }
+        .status-badge-capsule.pending { background: #ffedd5; color: #9a3412; }
+
+        /* ==========================================================================
+           RESPONSIVE RE-FLOW BREAKPOINTS
+           ========================================================================== */
+        @media (max-width: 1024px) {
+            .chart-grid-split, .split-explanation-box { 
+                grid-template-columns: 1fr; 
+            }
+        }
+
+        @media (max-width: 920px) {
+            .mobile-hamburger-trigger { display: block; }
+            .constant-sidebar { transform: translateX(-280px); }
+            .constant-sidebar.mobile-drawer-open { transform: translateX(0); }
+            .sidebar-overlay.mobile-drawer-open { display: block; }
+            .workspace-canvas { margin-left: 0; width: 100%; padding: 20px; }
+            .matrix-action-header { padding: 15px 20px; flex-direction: column; align-items: flex-start; }
+            .right-side-action-matrix { width: 100%; justify-content: flex-start; }
+            .btn-matrix-action { flex-grow: 1; justify-content: center; }
+        }
+
+        @media (max-width: 480px) {
+            .panel-headline { font-size: 1.3rem; }
+            .quad-card h3 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()"></div>
+
+    <aside class="constant-sidebar" id="appSidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-cubes"></i>
+            <span>Stackly Business Consultancy</span>
+        </div>
+
+        <div class="sidebar-menu-scroller">
+            <nav class="sidebar-menu-list">
+                <div class="sidebar-group-label">Core Dispatch</div>
+                <div class="menu-section-node active-section" onclick="toggleClientView('overview', this)">
+                    <i class="fa-solid fa-chart-line"></i><span>Performance Desk</span>
+                </div>
+                <div class="menu-section-node" onclick="toggleClientView('logistics', this)">
+                    <i class="fa-solid fa-truck-ramp-box"></i><span>Supply Pipeline</span>
+                </div>
+
+                <div class="sidebar-group-label">Analysis & Assets</div>
+                <div class="menu-section-node" onclick="toggleClientView('analytics', this)">
+                    <i class="fa-solid fa-brain"></i><span>Predictive Telemetry</span>
+                </div>
+                <div class="menu-section-node" onclick="toggleClientView('inventory', this)">
+                    <i class="fa-solid fa-warehouse"></i><span>Stock & Storage</span>
+                </div>
+
+                <div class="sidebar-group-label">Administration</div>
+                <div class="menu-section-node" onclick="toggleClientView('billing', this)">
+                    <i class="fa-solid fa-receipt"></i><span>Ledger Accounts</span>
+                </div>
+                <div class="menu-section-node" onclick="toggleClientView('security', this)">
+                    <i class="fa-solid fa-shield-halved"></i><span>Access Controls</span>
+                </div>
+            </nav>
+        </div>
+
+        <div class="sidebar-footer">
+            <a href="index.html" onclick="flushClientState()" class="btn-system-kill">
+                <i class="fa-solid fa-right-from-bracket"></i><span>Log Out</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="workspace-canvas">
+        <header class="matrix-action-header">
+            <div class="identity-profile-cluster">
+                <button class="mobile-hamburger-trigger" onclick="openMobileSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="identity-avatar" id="avatarBoxLetter">M</div>
+                <div class="identity-meta">
+                    <h4 id="userProfileDisplayName">Manager Terminal</h4>
+                    <p id="userProfileDisplayEmail">operations@domain.com</p>
+                </div>
+            </div>
+            <div class="right-side-action-matrix">
+                <a href="#" class="btn-matrix-action"><i class="fa-solid fa-arrows-rotate"></i> Sync Matrix</a>
+                <a href="#" class="btn-matrix-action"><i class="fa-solid fa-file-csv"></i> Export Data</a>
+                <a href="#" class="btn-matrix-action silver-accent"><i class="fa-solid fa-sliders"></i> Adjust Thresholds</a>
+                <a href="#" class="btn-matrix-action primary-matrix-trigger"><i class="fa-solid fa-plus"></i> New Manifest</a>
+            </div>
+        </header>
+
+        <div id="view-overview" class="content-panel active-panel-frame" data-aos="fade-up">
+            <h2 class="panel-headline">Performance Desk Overview</h2>
+            <div class="summary-quad-grid">
+                <div class="quad-card"><span>Network Efficiency</span><h3>98.4%</h3></div>
+                <div class="quad-card"><span>Active Stations</span><h3>42 Nodes</h3></div>
+            </div>
+            
+            <div class="chart-grid-split">
+                <div class="graph-display-card">
+                    <h4>Regional Output Distribution (Pie)</h4>
+                    <div class="chart-wrapper"><canvas id="perfPieChart"></canvas></div>
+                </div>
+                <div class="graph-display-card">
+                    <h4>System Optimization Run-Rate (Line)</h4>
+                    <div class="chart-wrapper"><canvas id="perfLineChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="split-explanation-box">
+                <div class="explanation-text-node">
+                    <h3>Operational Performance Metrics</h3>
+                    <p>All core validation units are running synchronized tasks within correct bounds. System stability curves demonstrate steady traffic growth across regional processing distribution networks with zero packet fragmentation errors.</p>
+                </div>
+                <div class="explanation-media-node">
+                    <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=600&q=80" alt="Analytical Workspace Insights">
+                </div>
+            </div>
+        </div>
+
+        <div id="view-logistics" class="content-panel" data-aos="fade-up">
+            <h2 class="panel-headline">Supply Pipeline Trackers</h2>
+            
+            <div class="media-showcase-grid">
+                <div class="showcase-media-card">
+                    <div class="showcase-img-wrapper">
+                        <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=80" alt="Fulfillment Logistics Hub">
+                    </div>
+                    <div class="showcase-details">
+                        <h5>Fulfillment Terminals</h5>
+                        <p>Real-time routing optimization pipelines handling containerized inventory assignments smoothly across major coastal nodes.</p>
+                    </div>
+                </div>
+                <div class="showcase-media-card">
+                    <div class="showcase-img-wrapper">
+                        <img src="https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=600&q=80" alt="Freight Transport Network">
+                    </div>
+                    <div class="showcase-details">
+                        <h5>Freight Tracking</h5>
+                        <p>Intermodal transit systems running background location handshakes to secure accurate delivery timelines.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-grid-split">
+                <div class="graph-display-card">
+                    <h4>Transit Fulfillment Efficiency Index (Bar)</h4>
+                    <div class="chart-wrapper"><canvas id="logisticsBarChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-analytics" class="content-panel" data-aos="fade-up">
+            <h2 class="panel-headline">Predictive Telemetry Engines</h2>
+            <div class="chart-grid-split">
+                <div class="graph-display-card">
+                    <h4>Anomaly Density Isolation Matrix (Scatter)</h4>
+                    <div class="chart-wrapper"><canvas id="telemetryScatterChart"></canvas></div>
+                </div>
+                <div class="graph-display-card">
+                    <h4>Cluster Boundary Range Target (Radar)</h4>
+                    <div class="chart-wrapper"><canvas id="telemetryRadarChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-inventory" class="content-panel" data-aos="fade-up">
+            <h2 class="panel-headline">Stock & Storage Allocation Framework</h2>
+            <div class="summary-quad-grid">
+                <div class="quad-card"><span>Total Allocated Volumes</span><h3>18,450 Units</h3></div>
+                <div class="quad-card"><span>Floor Buffer Capacity</span><h3>12.5% Left</h3></div>
+            </div>
+
+            <div class="split-explanation-box">
+                <div class="explanation-media-node">
+                    <img src="img 16.webp" alt="Warehouse Organized Racks">
+                </div>
+                <div class="explanation-text-node">
+                    <h3>Vault Configuration Allocation</h3>
+                    <p>Strategic warehouse placements match real-time requirements. Zone distribution models are automatically recalibrating floor footprints relative to rolling quarterly utilization patterns.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-billing" class="content-panel" data-aos="fade-up">
+            <h2 class="panel-headline">Ledger Accounts & Balance Statements</h2>
+            <div class="data-table-container">
+                <table>
+                    <thead>
+                        <tr><th>Manifest Reference ID</th><th>Execution Window</th><th>Total Imputed Cost</th><th>Resolution State</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>#MNF-2026-9041</strong></td><td>July 02, 2026</td><td>$3,410.00</td><td><span class="status-badge-capsule pending"><i class="fa-solid fa-clock"></i> Pending</span></td></tr>
+                        <tr><td><strong>#MNF-2026-8912</strong></td><td>June 15, 2026</td><td>$8,120.00</td><td><span class="status-badge-capsule active"><i class="fa-solid fa-check"></i> Settled</span></td></tr>
+                        <tr><td><strong>#MNF-2026-8740</strong></td><td>May 28, 2026</td><td>$2,150.00</td><td><span class="status-badge-capsule active"><i class="fa-solid fa-check"></i> Settled</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="view-security" class="content-panel" data-aos="fade-up">
+            <h2 class="panel-headline">Access Controls & Encryption Shield</h2>
+            <div class="chart-grid-split">
+                <div class="graph-display-card">
+                    <h4>Node Space Security Matrix Distribution (Polar)</h4>
+                    <div class="chart-wrapper"><canvas id="securityPolarChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 600, easing: 'ease-in-out', once: true });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const userName = localStorage.getItem('currentUser') || "Client User";
+            const userEmail = localStorage.getItem('currentUserEmail') || "operations@domain.com";
+
+            document.getElementById('userProfileDisplayName').innerText = userName;
+            document.getElementById('userProfileDisplayEmail').innerText = userEmail;
+            document.getElementById('avatarBoxLetter').innerText = userName.trim().charAt(0).toUpperCase();
+
+            triggerCustomDashboardCharts();
+        });
+
+        function openMobileSidebar() {
+            document.getElementById('appSidebar').classList.add('mobile-drawer-open');
+            document.getElementById('sidebarOverlay').classList.add('mobile-drawer-open');
+        }
+
+        function closeMobileSidebar() {
+            document.getElementById('appSidebar').classList.remove('mobile-drawer-open');
+            document.getElementById('sidebarOverlay').classList.remove('mobile-drawer-open');
+        }
+
+        function toggleClientView(panelIdentity, elementInstance) {
+            document.querySelectorAll('.content-panel').forEach(view => view.classList.remove('active-panel-frame'));
+            document.querySelectorAll('.menu-section-node').forEach(node => node.classList.remove('active-section'));
+
+            document.getElementById(`view-${panelIdentity}`).classList.add('active-panel-frame');
+            elementInstance.classList.add('active-section');
+            
+            closeMobileSidebar();
+        }
+
+        function flushClientState() {
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('currentUserEmail');
+        }
+
+        function triggerCustomDashboardCharts() {
+            const greenTheme = '#2e7d32';
+            const navyTheme = '#0f172a';
+
+            // PANEL 1 CHARTS
+            new Chart(document.getElementById('perfPieChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['Alpha Sector', 'Beta Terminal', 'Omega Outpost'],
+                    datasets: [{ data: [40, 35, 25], backgroundColor: [greenTheme, '#1b5e20', '#cbd5e1'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(document.getElementById('perfLineChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4'],
+                    datasets: [{ label: 'Optimization Trend', data: [70, 78, 74, 91], borderColor: greenTheme, tension: 0.3, fill: false }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // PANEL 2 CHARTS
+            new Chart(document.getElementById('logisticsBarChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Air Freight', 'Ocean Line', 'Ground Fleet'],
+                    datasets: [{ label: 'Volume Efficiency', data: [85, 62, 94], backgroundColor: greenTheme, borderRadius: 4 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // PANEL 3 CHARTS
+            new Chart(document.getElementById('telemetryScatterChart'), {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Cluster Signals',
+                        data: [{x: 4, y: 12}, {x: 8, y: 25}, {x: 12, y: 18}, {x: 16, y: 35}],
+                        backgroundColor: greenTheme
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(document.getElementById('telemetryRadarChart'), {
+                type: 'radar',
+                data: {
+                    labels: ['Coverage', 'Latency', 'Isolation', 'Bandwidth', 'Throughput'],
+                    datasets: [{ label: 'Operational Enclosure', data: [80, 90, 70, 85, 75], borderColor: navyTheme, backgroundColor: 'rgba(15,23,42,0.1)' }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // PANEL 6 CHARTS
+            new Chart(document.getElementById('securityPolarChart'), {
+                type: 'polarArea',
+                data: {
+                    labels: ['Token Keys', 'Firewall Rules', 'IAM Profiles'],
+                    datasets: [{ data: [4.5, 3.2, 1.8], backgroundColor: ['rgba(46,125,50,0.75)', 'rgba(15,23,42,0.7)', 'rgba(203,213,225,0.8)'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+    </script>
+</body>
+</html>

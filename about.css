@@ -1,0 +1,1176 @@
+.hero-tag {
+    display: inline-block;
+    background: var(--primary-bio-green);
+    color: white;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    letter-spacing: 1px;
+    margin-top: 20px;
+    
+}
+
+
+.impact-eyebrow {
+    display: inline-block;
+    color: var(--dna-helix-gold);
+    background-color: var(--bg-main);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+    border-radius: 50px;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+
+/* --- Hero Container & Backgrounds --- */
+.about-hero {
+    position: relative;
+    padding: 60px 0 80px;
+    background-color: var(--bg-main);
+    /* background-color: var(--primary-light); */
+    overflow: hidden;
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    padding-top: 10px;
+}
+
+.hero-grid-pattern {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(49, 99, 20, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(49, 99, 20, 0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    z-index: 1;
+}
+
+.ambient-glow {
+    position: absolute;
+    top: -10%;
+    right: -5%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(75, 140, 35, 0.07) 0%, transparent 70%);
+    filter: blur(40px);
+    z-index: 2;
+}
+
+/* --- Layout --- */
+.about-hero-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 60px;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+}
+
+/* --- Content Side: Glassmorphism --- */
+.about-hero-content {
+    position: relative;
+    padding: 50px;
+    border-radius: 40px;
+    border: 1px solid rgba(49, 99, 20, 0.05);
+}
+
+.content-glass-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(20px);
+    border-radius: 40px;
+    z-index: -1;
+}
+
+.gold-text {
+    color: var(--dna-helix-gold);
+    background: linear-gradient(135deg, var(--dna-helix-gold), #b38b2d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.about-hero-content h1 {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1.1;
+    margin: 20px 0;
+}
+
+.about-hero-content p {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+}
+
+/* --- Mini Stats Row --- */
+.about-stats-row {
+    display: flex;
+    gap: 40px;
+}
+
+.mini-stat {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    background: var(--primary-bio-green);
+    color: #fff;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    box-shadow: 0 10px 20px rgba(49, 99, 20, 0.15);
+}
+
+.stat-meta strong {
+    display: block;
+    font-size: 1.4rem;
+    font-family: 'Space Grotesk', sans-serif;
+    color: var(--primary-dark);
+}
+
+.stat-meta span {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+/* --- Visual Side: Molecular Orbit Animation --- */
+.abstract-lab-shape {
+    position: relative;
+    width: 450px;
+    height: 450px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.inner-circle {
+    width: 120px;
+    height: 120px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 3rem;
+    color: var(--primary-bio-green);
+    box-shadow: 0 20px 50px rgba(49, 99, 20, 0.1);
+    z-index: 5;
+    animation: morphCircle 8s infinite ease-in-out;
+}
+
+.orbit-ring {
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    border: 1px dashed var(--dna-helix-gold);
+    border-radius: 50%;
+    opacity: 0.4;
+    animation: spin 20s linear infinite;
+}
+
+.orbiting-dot {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: var(--primary-light);
+    border-radius: 50%;
+    box-shadow: 0 0 15px var(--primary-light);
+}
+
+.dot-1 {
+    offset-path: path('M 160,0 A 160,160 0 1,1 160,320 160,160 0 1,1 160,0');
+    animation: orbit 6s linear infinite;
+}
+
+.dot-2 {
+    width: 10px;
+    background: var(--dna-helix-gold);
+    animation: orbit 10s linear infinite reverse;
+}
+
+/* --- Keyframes --- */
+@keyframes morphCircle {
+
+    0%,
+    100% {
+        border-radius: 50%;
+        transform: scale(1);
+    }
+
+    50% {
+        border-radius: 40% 60% 60% 40% / 60% 30% 70% 40%;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes orbit {
+    from {
+        offset-distance: 0%;
+    }
+
+    to {
+        offset-distance: 100%;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* --- 768px Media Query --- */
+@media (max-width: 768px) {
+    .about-hero {
+        padding: 120px 0 60px;
+        text-align: center;
+        margin-left: -40px;
+    }
+
+    .about-hero-layout {
+        grid-template-columns: 1fr;
+        gap: 50px;
+    }
+
+    .about-hero-content {
+        padding: 30px 20px;
+        order: 2;
+    }
+
+    .about-stats-row {
+        justify-content: center;
+        gap: 25px;
+    }
+
+    .about-hero-visual {
+        order: 1;
+        width: 100%;
+    }
+
+    .abstract-lab-shape {
+        width: 300px;
+        height: 300px;
+    }
+
+    .inner-circle {
+        width: 80px;
+        height: 80px;
+        font-size: 2rem;
+    }
+
+    .orbit-ring {
+        width: 220px;
+        height: 220px;
+    }
+}
+/* --- Value Section Core Styles --- */
+.value-section {
+    padding: 140px 0;
+    background-color: var(--primary-dark); /* Deep bio-green background */
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+}
+
+
+
+/* Moving Background Glow */
+.value-pulse-bg {
+    position: absolute;
+    top: -20%;
+    left: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(75, 140, 35, 0.15) 0%, transparent 70%);
+    filter: blur(60px);
+    animation: pulseMove 12s infinite alternate ease-in-out;
+}
+
+@keyframes pulseMove {
+    from { transform: translate(0, 0); }
+    to { transform: translate(20%, 30%); }
+}
+
+.value-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 80px;
+    align-items: center;
+    padding: 0 25px;
+    position: relative;
+    z-index: 5;
+}
+
+/* --- Content Styling --- */
+.value-content h2 {
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    line-height: 1.1;
+    margin-bottom: 25px;
+    color: #fff;
+}
+
+.value-desc {
+    font-size: 1.15rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 50px;
+    max-width: 550px;
+    line-height: 1.8;
+}
+
+/* --- Item List Design --- */
+.value-items {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.value-item {
+    display: flex;
+    gap: 20px;
+    padding: 25px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+    backdrop-filter: blur(10px);
+    transition: all 0.4s ease;
+}
+
+.value-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateX(15px);
+    border-color: var(--primary-light);
+}
+
+.value-icon-box {
+    width: 60px;
+    height: 60px;
+    background: var(--primary-bio-green);
+    color: #fff;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.value-text h3 {
+    font-size: 1.3rem;
+    color: var(--dna-helix-gold);
+    margin-bottom: 8px;
+}
+
+.value-text p {
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.6);
+    line-height: 1.6;
+}
+
+/* --- Image & Badge --- */
+.value-image-wrapper {
+    position: relative;
+}
+
+.main-value-img {
+    width: 100%;
+    border-radius: 40px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+}
+
+.image-border-decoration {
+    position: absolute;
+    inset: -15px;
+    border: 2px solid var(--dna-helix-gold);
+    border-radius: 50px;
+    opacity: 0.2;
+    z-index: -1;
+}
+
+.floating-badge {
+    position: absolute;
+    bottom: 30px;
+    right: -20px;
+    background: #fff;
+    color: var(--primary-dark);
+    padding: 20px 30px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    animation: floatBadge 4s infinite ease-in-out;
+}
+
+@keyframes floatBadge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+}
+
+/* --- 768px Media Query --- */
+@media (max-width: 768px) {
+    .value-section {
+        padding: 80px 0;
+    }
+
+    .value-container {
+        grid-template-columns: 1fr;
+        gap: 60px;
+        text-align: center;
+    }
+
+    .value-desc {
+        margin: 0 auto 40px;
+    }
+
+    .value-item {
+        text-align: left;
+        padding: 20px;
+    }
+
+    .floating-badge {
+        right: 20px;
+        bottom: -20px;
+        padding: 15px 20px;
+        font-size: 0.9rem;
+    }
+}
+
+.timeline-section {
+    padding: 120px 0;
+    background-color: var(--bg-main);
+    position: relative;
+}
+
+.timeline-section .section-header {
+    text-align: center;
+}
+
+.timeline-section .section-header h2 {
+    border: none;
+}
+
+.timeline-section .section-header h2 span {
+    color: var(--primary-bio-green);
+}
+
+.timeline-wrapper {
+    position: relative;
+    max-width: 1000px;
+    margin: 80px auto 0;
+}
+
+.timeline-line {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 100%;
+    background-color: #eeeeee;
+}
+
+.timeline-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 0%;
+    background-color: var(--primary-bio-green);
+    transition: height 0.5s ease-out;
+}
+
+.timeline-item {
+    width: 45%;
+    margin-bottom: 80px;
+    position: relative;
+    z-index: 2;
+}
+
+.timeline-item.left {
+    margin-right: auto;
+    text-align: right;
+}
+
+.timeline-item.right {
+    margin-left: auto;
+    text-align: left;
+}
+
+.timeline-dot {
+    position: absolute;
+    top: 10px;
+    width: 16px;
+    height: 16px;
+    background-color: #ffffff;
+    border: 3px solid #eeeeee;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.left .timeline-dot {
+    right: -12.5%;
+}
+
+.right .timeline-dot {
+    left: -12.5%;
+}
+
+.timeline-date {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-bio-green);
+    margin-bottom: 10px;
+}
+
+.timeline-content {
+    background: #ffffff;
+    padding: 30px;
+    border: 1px solid #eeeeee;
+    transition: all 0.3s ease;
+}
+
+.timeline-item:hover .timeline-content {
+    border-color: var(--primary-bio-green);
+    transform: translateY(-5px);
+}
+
+.timeline-item.appear .timeline-dot {
+    border-color: var(--primary-bio-green);
+    background-color: var(--primary-bio-green);
+}
+
+@media (max-width: 768px) {
+    .timeline-line {
+        left: 20px;
+        transform: none;
+    }
+
+    .timeline-item {
+        width: 100%;
+        padding-left: 50px;
+        text-align: left;
+        margin-bottom: 50px;
+    }
+
+    .timeline-item.left,
+    .timeline-item.right {
+        margin-left: 0;
+    }
+
+    .timeline-dot {
+        left: 12px !important;
+    }
+}
+
+/* --- Section Base & Mesh Background --- */
+.values-section {
+    padding: 120px 0;
+    background-color: var(--primary-dark); /* Deep bio-green background */
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+}
+
+
+
+.bio-mesh-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--primary-bio-green) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.15;
+    z-index: 1;
+}
+
+.gold-text {
+    color: var(--dna-helix-gold);
+}
+
+/* --- Bento Grid Layout --- */
+.values-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+    position: relative;
+    z-index: 5;
+}
+
+/* --- Premium Glass Tile --- */
+.value-card.glass-tile {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 35px;
+    padding: 45px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Internal Glow Effect */
+.card-bg-glow {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(75, 140, 35, 0.1) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.value-card.glass-tile:hover {
+    transform: translateY(-10px) scale(1.02);
+    border-color: var(--primary-light);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.value-card.glass-tile:hover .card-bg-glow {
+    opacity: 1;
+}
+
+/* --- Card Content Elements --- */
+.card-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.icon-orb {
+    width: 60px;
+    height: 60px;
+    background: var(--primary-bio-green);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 0 20px rgba(49, 99, 20, 0.4);
+}
+
+.pillar-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dna-helix-gold);
+    opacity: 0.8;
+}
+
+.value-card h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.6rem;
+    color: #fff;
+    margin-bottom: 15px;
+}
+
+.value-card p {
+    color: rgba(255, 255, 255, 0.6);
+    line-height: 1.7;
+    margin-bottom: 30px;
+}
+
+.status-indicator {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--primary-light);
+    border: 1px solid rgba(75, 140, 35, 0.3);
+    padding: 5px 12px;
+    border-radius: 50px;
+    background: rgba(75, 140, 35, 0.05);
+}
+
+/* --- 768px Media Query --- */
+@media (max-width: 768px) {
+    .values-section {
+        padding: 80px 0;
+    }
+
+    .values-grid {
+        grid-template-columns: 1fr;
+        padding: 0 15px;
+        gap: 20px;
+    }
+
+    .value-card.glass-tile {
+        padding: 35px 25px;
+        border-radius: 25px;
+    }
+
+    .value-card.glass-tile:hover {
+        transform: translateY(-5px); /* Reduced movement for touch screens */
+    }
+}
+
+.image-cta-section {
+    position: relative;
+    padding: 160px 0;
+    background-image: url('./assets/who.webp');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+.cta-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--primary-dark);
+    opacity: 0.85;
+    z-index: 1;
+}
+
+.image-cta-section .container {
+    position: relative;
+    z-index: 2;
+}
+
+.cta-content-box {
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
+    color: #ffffff;
+}
+
+.eyebrow-light {
+    display: block;
+    color: var(--dna-helix-gold);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+.cta-content-box h2 {
+    font-size: 3.5rem;
+    color: #ffffff;
+    margin-bottom: 1.5rem;
+    border: none;
+    padding-left: 0;
+}
+
+.cta-content-box h2 span {
+    color: var(--dna-helix-gold);
+}
+
+.cta-content-box p {
+    font-size: 1.2rem;
+    color: #e0e0e0;
+    margin-bottom: 2.5rem;
+}
+
+.cta-btns-row {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+}
+
+.btn-secondary-light {
+    padding: 12px 24px;
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary-light:hover {
+    background-color: #ffffff;
+    color: var(--primary-bio-green);
+}
+
+@media (max-width: 768px) {
+    .image-cta-section {
+        padding: 100px 0;
+        background-attachment: scroll;
+    }
+
+    .cta-content-box h2 {
+        font-size: 2.2rem;
+    }
+
+    .cta-btns-row {
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+    }
+}
+
+.faq-section .section-header {
+    text-align: center;
+}
+
+.faq-section .section-header h2 {
+    border: none;
+}
+
+.faq-section .section-header h2 span {
+    color: var(--primary-bio-green);
+}
+/* ==========================================================================
+   STACKLY ABOUT US - IMAGE SHAPES & FLOATING GRID ENGINE
+   ========================================================================== */
+
+/* --- FLOATING IMAGE CONTAINER LAYOUT --- */
+
+.abstract-lab-shape {
+    position: relative;
+    width: 450px;
+    height: 450px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px; /* Gives the image a subtle depth perspective */
+}
+
+/* Turns your inner core element into a sleek, floating image window */
+.inner-circle {
+    width: 280px;
+    height: 280px;
+    background: var(--bg-subtle);
+    border-radius: 30px; /* Modern rounded-corner square look instead of a pure circle */
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(61, 42, 33, 0.15);
+    border: 1px solid var(--border-warm);
+    z-index: 5;
+    
+    /* Smooth 3D floating movement animation */
+    animation: imageFloat 5s infinite ease-in-out;
+}
+
+/* Forces any image placed inside to flawlessly fill the floating frame */
+.inner-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+/* Subtle zoom effect if someone hovers over the moving image */
+.inner-circle:hover img {
+    transform: scale(1.08);
+}
+
+/* Dynamic depth shadow below the image that expands and shrinks as it floats */
+.orbit-ring {
+    position: absolute;
+    bottom: 40px;
+    width: 180px;
+    height: 20px;
+    background: radial-gradient(ellipse at center, rgba(61, 42, 33, 0.2) 0%, transparent 70%);
+    border: none; /* Removes old dashed ring lines */
+    border-radius: 50%;
+    z-index: 1;
+    animation: shadowPulse 5s infinite ease-in-out;
+}
+
+/* Hide the leftover orbiting dot accents to keep focus completely on the image */
+.orbiting-dot {
+    display: none;
+}
+
+/* --- MOTION KEYFRAMES --- */
+
+@keyframes imageFloat {
+    0%, 100% {
+        transform: translateY(0px) rotateX(4deg) rotateY(-4deg);
+        box-shadow: 0 15px 35px rgba(61, 42, 33, 0.15);
+    }
+    50% {
+        transform: translateY(-20px) rotateX(-2deg) rotateY(4deg);
+        /* Deeper, more spread shadow when the image flies higher */
+        box-shadow: 0 30px 50px rgba(230, 95, 43, 0.2);
+    }
+}
+
+@keyframes shadowPulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.8;
+    }
+    50% {
+        transform: scale(0.8);
+        opacity: 0.3; /* Shadow fades out slightly as the image pulls away */
+    }
+}
+
+/* --- MULTI-IMAGE GEOMETRIC SHAPE LAYOUT --- */
+
+.image-shape-grid {
+    position: relative;
+    width: 450px;
+    height: 450px;
+    margin: 0 auto;
+    display: block;
+    perspective: 1200px;
+    transform-style: preserve-3d;
+}
+
+/* Base style for all image containers in the shape cluster */
+.grid-image-wrapper {
+    position: absolute;
+    overflow: hidden;
+    border-radius: 24px;
+    background: var(--bg-subtle);
+    border: 2px solid var(--border-warm);
+    box-shadow: 0 10px 30px rgba(61, 42, 33, 0.12);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.grid-image-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+/* Hovering over any image pulls it forward safely */
+.grid-image-wrapper:hover {
+    z-index: 20 !important;
+    border-color: var(--accent-orange);
+    transform: scale(1.05) translateZ(30px) !important;
+    box-shadow: 0 20px 40px rgba(230, 95, 43, 0.25);
+}
+
+.grid-image-wrapper:hover img {
+    transform: scale(1.08);
+}
+
+/* --- GEOMETRIC POSITIONING & ANIMATIONS --- */
+
+/* Image 1: Main Focus (Top Left Aspect) */
+.img-one {
+    width: 240px;
+    height: 240px;
+    top: 20px;
+    left: 20px;
+    z-index: 4;
+    animation: floatingClusterOne 6s infinite ease-in-out;
+}
+
+/* Image 2: Accent Shape (Top Right Aspect) */
+.img-two {
+    width: 160px;
+    height: 160px;
+    top: 50px;
+    right: 30px;
+    border-radius: 50%; /* Mixes a circle shape into the grid asset */
+    z-index: 2;
+    animation: floatingClusterTwo 7s infinite ease-in-out;
+}
+
+/* Image 3: Structural Anchor (Bottom Left Aspect) */
+.img-three {
+    width: 150px;
+    height: 190px;
+    bottom: 40px;
+    left: 40px;
+    z-index: 3;
+    animation: floatingClusterTwo 5.5s infinite ease-in-out reverse;
+}
+
+/* Image 4: Precision Counterweight (Bottom Right Aspect) */
+.img-four {
+    width: 210px;
+    height: 210px;
+    bottom: 20px;
+    right: 10px;
+    border-radius: 32px;
+    z-index: 5;
+    animation: floatingClusterOne 6.5s infinite ease-in-out reverse;
+}
+
+/* Modern floor shadow grounder */
+.grid-floor-shadow {
+    position: absolute;
+    bottom: -10px;
+    left: 10%;
+    width: 80%;
+    height: 20px;
+    background: radial-gradient(ellipse at center, rgba(61, 42, 33, 0.15) 0%, transparent 75%);
+    border-radius: 50%;
+    z-index: 1;
+}
+
+/* --- SEPARATE VELOCITY KEYFRAMES --- */
+
+@keyframes floatingClusterOne {
+    0%, 100% { transform: translateY(0px) rotate(1deg); }
+    50% { transform: translateY(-12px) rotate(-1deg); }
+}
+
+@keyframes floatingClusterTwo {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-18px) rotate(2deg); }
+}
+
+/* ==========================================================================
+   UPDATED MOBILE ALIGNMENT ENGINE (768px SHIFT PATCHES)
+   ========================================================================== */
+@media (max-width: 768px) {
+    /* 1. Remove layout spacing bounds pushing content down */
+    .abstract-lab-shape {
+        width: 100%;
+        height: 260px; /* Reduced to bring content upward */
+        margin-top: 0 !important;
+        margin-bottom: 10px !important;
+    }
+    
+    .inner-circle {
+        width: 200px;
+        height: 200px;
+        border-radius: 20px;
+    }
+    
+    .orbit-ring {
+        bottom: 10px;
+        width: 120px;
+    }
+
+    /* 2. Compact multi-image frame container */
+    .image-shape-grid {
+        width: 290px;
+        height: 290px;
+        margin-top: -20px !important; /* Removes margins pulling away from navigation */
+        margin-bottom: 15px !important;
+        transform: translateY(-10px);
+    }
+    
+    /* Tighten geometric placement metrics inside the stacked columns */
+    .img-one { width: 150px; height: 150px; top: 10px; left: 10px; }
+    .img-two { width: 100px; height: 100px; top: 25px; right: 15px; }
+    .img-three { width: 90px; height: 120px; bottom: 25px; left: 20px; }
+    .img-four { width: 135px; height: 135px; bottom: 10px; right: 5px; }
+}
+
+.social-links {
+    display: flex;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.social-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    transition: all 0.3s ease;
+}
+
+/* Hover style to match Stackly's bio-green brand theme */
+.social-icon:hover {
+    background: var(--primary-bio-green, #4b8c23);
+    color: #fff;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(75, 140, 35, 0.3);
+}
+
+ .value-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 16px;
+        min-height: 360px; /* Aligns layout heights */
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Absolute image node backdrop */
+    .value-card .card-bg-image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        z-index: 1;
+    }
+
+    /* Dark mask matching standard glassmorphism tones */
+    .value-card .card-bg-image::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+            to bottom, 
+            rgba(15, 23, 42, 0.65) 0%, 
+            rgba(15, 23, 42, 0.92) 100__%
+        );
+    }
+
+    /* Isolated structural shell container */
+    .value-card-content {
+        position: relative;
+        z-index: 5;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+        flex-grow: 1;
+    }
+
+    /* Micro-interaction scale on hover */
+    .value-card:hover .card-bg-image {
+        transform: scale(1.06);
+    }
+
+    /* Contrast adjustments for elements sitting over images */
+    .value-card-content h3 {
+        color: orangered;
+        font-size: 1.25rem;
+        margin-top: 15px;
+        margin-bottom: 10px;
+    }
+
+    .value-card-content p {
+        color: whitesmoke;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .pillar-label {
+        color: #94a3b8;
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }

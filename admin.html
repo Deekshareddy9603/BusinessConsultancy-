@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stackly Enterprise - Command Matrix</title>
+    <link rel="icon" href="./assets/white.webp">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           STACKLY ADVISORY THEME PRESETS (DARK GREEN, ORANGE, WHITE ENHANCED)
+           ========================================================================== */
+        :root {
+            --stackly-green: #1b5e20;        /* Deep Premium Dark Green */
+            --stackly-orange: #ff6b00;       /* Vibrant Industrial Orange Accents */
+            --deep-navy: #09130a;            /* Rich Dark Canvas Shadow */
+            --accent-gold: #c5a880;
+            --bg-canvas: #f4f7f5;            /* Bright Clean White/Grey Canvas Ground */
+            --card-surface: #ffffff;         /* Pure White Surface Blocks */
+            --text-title: #111a12;
+            --text-body: #525c53;
+            --border-light: #e2e9e3;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-canvas);
+            color: var(--text-title);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           RE-ENGINEERED SIDEBAR WITH CATEGORY HEADER TYPOGRAPHY
+           ========================================================================== */
+        .constant-sidebar {
+            width: var(--sidebar-width);
+            background: var(--stackly-green); /* Premium Dark Green Base Wall */
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            padding: 0; 
+            box-shadow: 4px 0 25px rgba(9, 25, 10, 0.15);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 30px 24px;
+            background: rgba(0, 0, 0, 0.15); /* Sleek backdrop block */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-brand img {
+            width: 90px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .sidebar-brand span {
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #ffffff;
+            text-transform: uppercase;
+            font-weight: 700;
+            background: var(--stackly-orange); /* Orange badge banner label accent */
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+
+        .sidebar-menu-scroller {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px 16px;
+        }
+
+        .sidebar-menu-scroller::-webkit-scrollbar {
+            width: 4px;
+        }
+        .sidebar-menu-scroller::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+        }
+
+        .sidebar-menu-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* Category Label Grouping Styles (Inspired by 1000129820.jpg) */
+        .sidebar-group-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255, 255, 255, 0.45);
+            font-weight: 700;
+            padding: 18px 14px 6px 14px;
+            user-select: none;
+        }
+
+        .sidebar-group-label:first-of-type {
+            padding-top: 5px;
+        }
+
+        /* Interactive Menu Link Buttons */
+        .menu-section-node {
+            width: 100%;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.8); /* Clean white text contrast links */
+            cursor: pointer;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            gap: 14px;
+            position: relative;
+        }
+
+        .menu-section-node i {
+            font-size: 1.05rem;
+            width: 22px;
+            text-align: center;
+            transition: transform 0.2s ease;
+            opacity: 0.85;
+        }
+
+        .menu-section-node:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+
+        .menu-section-node:hover i {
+            transform: scale(1.08);
+            opacity: 1;
+        }
+
+        /* ACTIVE SELECTION STATE - ORANGE ACCENT + WHITE BACKGROUND ILLUMINATION */
+        .menu-section-node.active-section {
+            background: #ffffff !important; /* Elegant white dashboard container card layer */
+            color: var(--stackly-green) !important; /* Text switches dynamically back to dark green color */
+            font-weight: 700;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Orange visual bar indicator locked on the active panel item */
+        .menu-section-node.active-section::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 25%;
+            height: 50%;
+            width: 4px;
+            background: var(--stackly-orange); /* Vibrant Industrial Orange Bar Line */
+            border-radius: 0 4px 4px 0;
+        }
+
+        .menu-section-node.active-section i {
+            color: var(--stackly-orange) !important; /* Highlights active icon category in orange */
+            opacity: 1;
+        }
+
+        /* Sidebar Footer Settings Panel Area */
+        .sidebar-footer {
+            padding: 20px 16px 25px;
+            background: rgba(0, 0, 0, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-system-kill {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 13.5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-system-kill:hover {
+            background: var(--stackly-orange); /* Turns bold accent orange on log out focus triggers */
+            border-color: var(--stackly-orange);
+            box-shadow: 0 4px 15px rgba(255, 107, 0, 0.3);
+        }
+
+        /* Responsive Mobile Backdrop Filter Overlay */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(9, 19, 10, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+        }
+
+        /* ==========================================================================
+           WORKSPACE CANVAS LAYOUT BLOCK
+           ========================================================================== */
+        .workspace-canvas {
+            flex-grow: 1;
+            margin-left: var(--sidebar-width);
+            padding: 40px;
+            max-width: 1400px;
+            width: calc(100% - var(--sidebar-width));
+            transition: all 0.3s ease;
+        }
+
+        .matrix-action-header {
+            background: var(--card-surface);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.01);
+            gap: 20px;
+        }
+
+        .identity-profile-cluster {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .mobile-menu-trigger {
+            display: none;
+            background: #eef2ef;
+            border: 1px solid var(--border-light);
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            color: var(--stackly-green);
+            transition: all 0.2s ease;
+        }
+
+        .mobile-menu-trigger:hover {
+            background: #e0e7e1;
+        }
+
+        .identity-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--stackly-green), #2e7d32);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .identity-meta h4 { font-size: 14px; font-weight: 700; }
+        .identity-meta p { font-size: 11px; color: var(--text-body); }
+
+        .right-side-action-matrix {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-matrix-action {
+            background: #f1f5f2;
+            border: 1px solid var(--border-light);
+            color: var(--text-title);
+            padding: 10px 16px;
+            font-size: 12.5px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-matrix-action:hover {
+            background: #e2eae4;
+            border-color: var(--stackly-green);
+        }
+
+        .btn-matrix-action.gold-accent {
+            background: #fff6f0;
+            border-color: #ffd0b3;
+            color: var(--stackly-orange);
+        }
+
+        .btn-matrix-action.gold-accent:hover {
+            background: var(--stackly-orange);
+            color: white;
+            border-color: var(--stackly-orange);
+        }
+
+        .btn-matrix-action.primary-matrix-trigger {
+            background: var(--stackly-green);
+            color: #ffffff;
+            border: none;
+        }
+
+        .btn-matrix-action.primary-matrix-trigger:hover {
+            background: #123f15;
+        }
+
+        .content-panel {
+            display: none;
+        }
+
+        .content-panel.active-panel-frame {
+            display: block;
+        }
+
+        .panel-headline {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--stackly-green);
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 15px;
+        }
+
+        .summary-quad-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .quad-card {
+            background: var(--card-surface);
+            padding: 24px;
+            border-radius: 14px;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.01);
+        }
+
+        .quad-card span {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-body);
+            letter-spacing: 0.5px;
+        }
+
+        .quad-card h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 6px;
+            color: var(--text-title);
+        }
+
+        .chart-grid-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .graph-display-card {
+            background: var(--card-surface);
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.01);
+            overflow: hidden;
+        }
+
+        .graph-display-card h4 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--stackly-green);
+            text-transform: uppercase;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        /* ==========================================================================
+           RESPONSIVE RE-FLOW BREAKPOINTS
+           ========================================================================== */
+        @media (max-width: 1024px) {
+            .chart-grid-split { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 920px) {
+            .mobile-menu-trigger {
+                display: block;
+            }
+
+            .constant-sidebar {
+                transform: translateX(-100%);
+            }
+
+            .constant-sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.mobile-open {
+                display: block;
+            }
+
+            .workspace-canvas {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+
+            .matrix-action-header {
+                padding: 15px 20px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .right-side-action-matrix {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .btn-matrix-action {
+                flex-grow: 1;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .panel-headline { font-size: 1.3rem; }
+            .quad-card h2 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebarDrawer()"></div>
+
+    <!-- CONSTANT BRANDED LEFT SIDEBAR COMPONENT -->
+    <aside class="constant-sidebar" id="appSidebar">
+        <div class="sidebar-brand">
+            <img src="./assets/white.webp" alt="Stackly Logistics Architecture">
+            <span>Admin</span>
+        </div>
+
+        <div class="sidebar-menu-scroller">
+            <nav class="sidebar-menu-list">
+                <!-- CATEGORY: MAIN -->
+                <div class="sidebar-group-label">Main Matrix</div>
+                <div class="menu-section-node active-section" onclick="toggleActiveView('strategy', this)"><i class="fa-solid fa-compass"></i><span>Market Strategy</span></div>
+                <div class="menu-section-node" onclick="toggleActiveView('architecture', this)"><i class="fa-solid fa-cubes"></i><span>Infrastructure Map</span></div>
+                <div class="menu-section-node" onclick="toggleActiveView('telemetry', this)"><i class="fa-solid fa-satellite-dish"></i><span>Global Telemetry</span></div>
+
+                <!-- CATEGORY: METRICS & OPTIMIZATION -->
+                <div class="sidebar-group-label">Data & Optimization</div>
+                <div class="menu-section-node" onclick="toggleActiveView('revenue', this)"><i class="fa-solid fa-sack-dollar"></i><span>Revenue Models</span></div>
+                <div class="menu-section-node" onclick="toggleActiveView('valuation', this)"><i class="fa-solid fa-shield-cat"></i><span>Risk Evaluation</span></div>
+
+                <!-- CATEGORY: OPERATIONS & ALLIANCES -->
+                <div class="sidebar-group-label">Operations</div>
+                <div class="menu-section-node" onclick="toggleActiveView('pipelines', this)"><i class="fa-solid fa-code-branch"></i><span>DevOps Pipelines</span></div>
+                <div class="menu-section-node" onclick="toggleActiveView('alliances', this)"><i class="fa-solid fa-handshake-angle"></i><span>Corporate Partners</span></div>
+                <div class="menu-section-node" onclick="toggleActiveView('syndicate', this)"><i class="fa-solid fa-users-gear"></i><span>Syndicate Access</span></div>
+            </nav>
+        </div>
+
+        <div class="sidebar-footer">
+            <a href="index.html" onclick="flushStateStorage()" class="btn-system-kill">
+                <i class="fa-solid fa-power-off"></i><span>Log Out</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN INTERACTIVE CANVAS -->
+    <main class="workspace-canvas">
+        <header class="matrix-action-header">
+            <div class="identity-profile-cluster">
+                <button class="mobile-menu-trigger" onclick="openSidebarDrawer()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="identity-avatar" id="avatarBoxLetter">A</div>
+                <div class="identity-meta">
+                    <h4 id="userProfileDisplayName">Principal Advisor</h4>
+                    <p id="userProfileDisplayEmail">consulting@stackly.com</p>
+                </div>
+            </div>
+            <div class="right-side-action-matrix">
+                <a href="404.html" class="btn-matrix-action"><i class="fa-solid fa-file-invoice-dollar"></i> Audit Logs</a>
+                <a href="404.html" class="btn-matrix-action"><i class="fa-solid fa-cloud-arrow-down"></i> Backup DB</a>
+                <a href="404.html" class="btn-matrix-action gold-accent"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Optimize</a>
+                <a href="404.html" class="btn-matrix-action primary-matrix-trigger"><i class="fa-solid fa-bolt"></i> Deploy Stack</a>
+            </div>
+        </header>
+
+        <!-- PANEL 1: MARKET STRATEGY -->
+        <div id="view-strategy" class="content-panel active-panel-frame" data-aos="fade-up">
+            <h2 class="panel-headline">Market Strategy Architecture</h2>
+            <div class="summary-quad-grid">
+                <div class="quad-card"><span>Managed Assets</span><h2>$894.2M</h2></div>
+                <div class="quad-card"><span>Active Targets</span><h2>14 Level</h2></div>
+            </div>
+            <div class="chart-grid-split">
+                <div class="graph-display-card">
+                    <h4>Asset Dynamic Distribution Line Chart</h4>
+                    <div class="chart-wrapper"><canvas id="strategyLineChart"></canvas></div>
+                </div>
+                <div class="graph-display-card">
+                    <h4>Market Category Proportions Pie Chart</h4>
+                    <div class="chart-wrapper"><canvas id="strategyPieChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 2: INFRASTRUCTURE MAP -->
+        <div id="view-architecture" class="content-panel" data-aos="fade-up">
+            <h2 class="panel-headline">Compute Nodes Infrastructure Allocation</h2>
+            <div class="summary-quad-grid">
+                <div class="quad-card"><span>Active Nodes</span><h2>142 Core</h2></div>
+                <div class="quad-card"><span>Memory Load</span><h2>42.8%</h2></div>
+            </div>
+            <div class="chart-grid-split">
+                <div class="graph-display-card">
+                    <h4>Node Compute Matrix Polar Area Diagram</h4>
+                    <div class="chart-wrapper"><canvas id="infraPolarChart"></canvas></div>
+                </div>
+                <div class="graph-display-card">
+                    <h4>Server Cluster Memory Stress Chart</h4>
+                    <div class="chart-wrapper"><canvas id="infraBarChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 3: CORPORATE PARTNERS -->
+        <div id="view-alliances" class="content-panel" data-aos="fade-up">
+            <h2 class="panel-headline">Corporate Partnerships Portfolio</h2>
+            <div class="chart-grid-split">
+                <div class="graph-display-card">
+                    <h4>Partner Target Seat Segment Radar Map</h4>
+                    <div class="chart-wrapper"><canvas id="alliancesRadarChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 4: RISK EVALUATION -->
+        <div id="view-valuation" class="content-panel" data-aos="fade-up">
+            <h2 class="panel-headline">Risk Evaluation & Cyber Compliance Shield</h2>
+            <div class="chart-grid-split">
+                <div class="graph-display-card">
+                    <h4>System Interception Metrics Area Curve</h4>
+                    <div class="chart-wrapper"><canvas id="riskAreaChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 5: REVENUE OPTIMIZATION -->
+        <div id="view-revenue" class="content-panel" data-aos="fade-up">
+            <h2 class="panel-headline">Revenue Optimization Models</h2>
+            <div class="summary-quad-grid">
+                <div class="quad-card"><span>Monthly ARR</span><h2>$4.21M</h2></div>
+                <div class="quad-card"><span>Churn Target</span><h2>&lt; 1.2%</h2></div>
+            </div>
+            <div class="chart-grid-split">
+                <div class="graph-display-card">
+                    <h4>Quarterly Capital Iteration Bars</h4>
+                    <div class="chart-wrapper"><canvas id="revenueBarChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 6: DEVOPS PIPELINES -->
+        <div id="view-pipelines" class="content-panel" data-aos="fade-up">
+            <h2 class="panel-headline">DevOps Deployment Pipelines</h2>
+            <div class="chart-grid-split">
+                <div class="graph-display-card">
+                    <h4>Continuous Build Iteration Velocity Line</h4>
+                    <div class="chart-wrapper"><canvas id="pipelineLineChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 7: SYNDICATE ACCESS -->
+        <div id="view-syndicate" class="content-panel" data-aos="fade-up">
+            <h2 class="panel-headline">Syndicate Seat Access Configurations</h2>
+            <div class="summary-quad-grid">
+                <div class="quad-card"><span>Assigned Tiers</span><h2>4 Classes</h2></div>
+            </div>
+            <div class="chart-grid-split">
+                <div class="graph-display-card">
+                    <h4>Syndicate Role Division Pie Configuration</h4>
+                    <div class="chart-wrapper"><canvas id="syndicatePieChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL 8: GLOBAL TELEMETRY -->
+        <div id="view-telemetry" class="content-panel" data-aos="fade-up">
+            <h2 class="panel-headline">Global Distribution Systems Telemetry</h2>
+            <div class="chart-grid-split">
+                <div class="graph-display-card">
+                    <h4>Data Highway Network Latency Scatter Index</h4>
+                    <div class="chart-wrapper"><canvas id="telemetryScatterChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 600, easing: 'ease-in-out', once: true });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const currentUserName = localStorage.getItem('currentUser') || "Principal Advisor";
+            const currentUserEmail = localStorage.getItem('currentUserEmail') || "consulting@stackly.com";
+
+            document.getElementById('userProfileDisplayName').innerText = currentUserName;
+            document.getElementById('userProfileDisplayEmail').innerText = currentUserEmail;
+            document.getElementById('avatarBoxLetter').innerText = currentUserName.trim().charAt(0).toUpperCase();
+
+            triggerChartEngines();
+        });
+
+        function openSidebarDrawer() {
+            document.getElementById('appSidebar').classList.add('mobile-open');
+            document.getElementById('sidebarOverlay').classList.add('mobile-open');
+        }
+
+        function closeSidebarDrawer() {
+            document.getElementById('appSidebar').classList.remove('mobile-open');
+            document.getElementById('sidebarOverlay').classList.remove('mobile-open');
+        }
+
+        function toggleActiveView(panelIdentity, elementInstance) {
+            document.querySelectorAll('.content-panel').forEach(view => view.classList.remove('active-panel-frame'));
+            document.querySelectorAll('.menu-section-node').forEach(node => node.classList.remove('active-section'));
+
+            document.getElementById(`view-${panelIdentity}`).classList.add('active-panel-frame');
+            elementInstance.classList.add('active-section');
+            
+            closeSidebarDrawer();
+        }
+
+        function flushStateStorage() {
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('currentUserEmail');
+        }
+
+        function triggerChartEngines() {
+            const brandGreen = '#1b5e20';
+            const brandOrange = '#ff6b00';
+
+            new Chart(document.getElementById('strategyLineChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{ label: 'Strategic Scale Velocity', data: [31, 42, 28, 71, 64, 92], borderColor: brandGreen, tension: 0.3, fill: false }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(document.getElementById('strategyPieChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['SaaS Alpha', 'FinTech Layer', 'Logistics Infrastructure'],
+                    datasets: [{ data: [45, 35, 20], backgroundColor: [brandGreen, brandOrange, '#c5a880'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(document.getElementById('infraPolarChart'), {
+                type: 'polarArea',
+                data: {
+                    labels: ['EU Core', 'APAC Node', 'US Compute Layer'],
+                    datasets: [{ data: [65, 82, 49], backgroundColor: ['rgba(27,94,32,0.7)', 'rgba(255,107,0,0.7)', 'rgba(197,168,128,0.7)'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(document.getElementById('infraBarChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Zone A', 'Zone B', 'Zone C', 'Zone D'],
+                    datasets: [{ label: 'Stress Factor (%)', data: [44, 78, 92, 31], backgroundColor: brandGreen, borderRadius: 4 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(document.getElementById('alliancesRadarChart'), {
+                type: 'radar',
+                data: {
+                    labels: ['Retention Rate', 'Seat Scale', 'Security Match', 'API Usage Limit', 'Billing Cycles'],
+                    datasets: [{ label: 'Corporate Tier Enterprise A', data: [92, 85, 74, 90, 81], borderColor: brandGreen, backgroundColor: 'rgba(27,94,32,0.1)' }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(document.getElementById('riskAreaChart'), {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+                    datasets: [{ label: 'Intrusions Filtered', data: [310, 420, 290, 680, 810, 430], backgroundColor: 'rgba(255,107,0,0.15)', borderColor: brandOrange, fill: true, tension: 0.4 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(document.getElementById('revenueBarChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Q1 ARR', 'Q2 ARR', 'Q3 ARR', 'Q4 ARR'],
+                    datasets: [{ label: 'Growth Run-Rate ($M)', data: [12.4, 14.8, 18.2, 22.9], backgroundColor: brandOrange, borderRadius: 6 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(document.getElementById('pipelineLineChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Build #10', 'Build #11', 'Build #12', 'Build #13', 'Build #14'],
+                    datasets: [{ label: 'Compilation Speed (sec)', data: [45, 41, 38, 52, 33], borderColor: brandGreen, tension: 0.1, fill: false }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(document.getElementById('syndicatePieChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['Super Admin Users', 'Dev-Ops Systems Operators', 'Third-Party Advisory Groups'],
+                    datasets: [{ data: [12, 38, 50], backgroundColor: ['#0b140b', brandGreen, brandOrange] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            new Chart(document.getElementById('telemetryScatterChart'), {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Edge Distribution Network Overhead Latency',
+                        data: [{x: 10, y: 20}, {x: 15, y: 10}, {x: 20, y: 30}, {x: 25, y: 18}, {x: 30, y: 40}],
+                        backgroundColor: brandGreen
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+    </script>
+</body>
+</html>

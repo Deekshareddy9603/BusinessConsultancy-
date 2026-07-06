@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Business Dashboard</title>
+    <link rel="stylesheet" href="patient.css">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <h2 class="logo">🧬 BioStack</h2>
+
+            <div class="patient-box">
+                <p>PATIENT ID</p>
+                <h3>PT-8849201</h3>
+            </div>
+
+            <nav class="menu">
+                <a class="active">Clinical Overview</a>
+                <a href="./404.html">Lab Results & Data</a>
+                <a href="./404.html">Treatment Plan</a>
+                <a href="./404.html">Genome Insights</a>
+                <a href="./404.html">Profile & Billing</a>
+            </nav>
+        </aside>
+
+        <!-- Main -->
+        <main class="main">
+
+            <!-- Header -->
+            <div class="topbar">
+
+                <div class="left-top">
+                    <div class="hamburger" id="menuBtn">
+                        ☰
+                    </div>
+
+                    <div>
+                        <h1>Hello, </h1>
+                        <p>DOB: 12-Aug-1985 | Blood Type: O+</p>
+                    </div>
+                </div>
+
+                <div class="top-icons">
+                    <span id="userEmail"></span>
+                    <div class="profile"><a href="./index.html">Exit</a></div>
+                </div>
+
+            </div>
+
+            <!-- Alert -->
+            <div class="alert-box">
+                <h4>New Test Results Available</h4>
+                <p>Comprehensive Metabolic Panel finalized.</p>
+            </div>
+
+            <!-- Cards -->
+            <div class="card-row">
+
+                <!-- DNA Progress -->
+                <div class="card">
+                    <h3>Genomic Sequencing Status</h3>
+
+                    <div class="pipeline">
+                        <div class="step done">Collected</div>
+                        <div class="line"></div>
+
+                        <div class="step done">Accessioned</div>
+                        <div class="line"></div>
+
+                        <div class="step active">Sequencing</div>
+                        <div class="line"></div>
+
+                        <div class="step">Analysis</div>
+                        <div class="line"></div>
+
+                        <div class="step">Report</div>
+                    </div>
+                </div>
+
+                <!-- Vitals -->
+                <div class="card">
+                    <h3>Latest Vitals</h3>
+                    <p>❤️ Heart Rate <strong>72 bpm</strong></p>
+                    <p>🩸 Blood Pressure <strong>118/76</strong></p>
+                    <p>⚖️ Weight <strong>175 lbs</strong></p>
+                </div>
+
+            </div>
+
+            <!-- Table -->
+            <div class="table-card">
+                <h3>Recent Lab Events</h3>
+
+                <table>
+                    <tr>
+                        <th>Date</th>
+                        <th>Test</th>
+                        <th>Lab</th>
+                        <th>Status</th>
+                    </tr>
+
+                    <tr>
+                        <td>Mar 15</td>
+                        <td>CMP Blood Draw</td>
+                        <td>BioStack Lab</td>
+                        <td class="success">Completed</td>
+                    </tr>
+
+                </table>
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const email = localStorage.getItem("userEmail");
+
+            if (email) {
+                document.getElementById("userEmail").textContent = email;
+            } else {
+                document.getElementById("userEmail").textContent = "Guest";
+            }
+
+        });
+
+
+
+        const menuLinks = document.querySelectorAll(".menu a");
+        const sections = document.querySelectorAll(".section");
+
+        menuLinks.forEach(link => {
+            link.addEventListener("click", function () {
+
+                // remove active class
+                menuLinks.forEach(l => l.classList.remove("active"));
+                this.classList.add("active");
+
+                // hide all sections
+                sections.forEach(sec => sec.style.display = "none");
+
+                // show selected section
+                const target = this.getAttribute("data-target");
+                document.getElementById(target).style.display = "block";
+            });
+        });
+    </script>
+
+</body>
+
+</html>

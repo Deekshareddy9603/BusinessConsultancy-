@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Stackly Enterprise - Secure Access Hub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" href="./assets/white.webp">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           STACKLY CORE VARIABLES & THEME PRESETS
+           ========================================================================== */
+        :root {
+            --primary-green: #2e7d32;
+            --dark-green: #1b5e20;
+            --accent-gold: #c5a880;
+            --bg-dark: #0f2010;
+            --text-main: #2c3e50;
+            --text-light: #666666;
+            --card-glass: rgba(255, 255, 255, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1e4622 0%, var(--bg-dark) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           RESTRUCTURED SLIDING LAYOUT
+           ========================================================================== */
+        .auth-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1050px;
+            min-height: 650px;
+            background: var(--card-glass);
+            border-radius: 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+            display: flex;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        /* Dynamic Sliding Panels */
+        .form-side {
+            flex: 1;
+            padding: 40px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: transform 0.6s cubic-bezier(0.76, 0, 0.24, 1);
+            z-index: 2;
+        }
+
+        .visual-side {
+            flex: 0.9;
+            background: linear-gradient(135deg, var(--dark-green) 0%, #0a140b 100%);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            color: #ffffff;
+            transition: transform 0.6s cubic-bezier(0.76, 0, 0.24, 1);
+            z-index: 3;
+            overflow: hidden;
+        }
+
+        /* Background Network Grid Pattern Decoration */
+        .visual-side::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(46, 125, 50, 0.3) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.7;
+        }
+
+        /* Moving Layout Class Configurations */
+        .auth-wrapper.signup-mode .form-side {
+            transform: translateX(90%);
+        }
+
+        .auth-wrapper.signup-mode .visual-side {
+            transform: translateX(-111%);
+        }
+
+        /* ==========================================================================
+           COMPONENT ELEMENTS STYLE SHEET
+           ========================================================================== */
+        .form-logo-container {
+            margin-bottom: 25px;
+        }
+
+        .form-logo {
+            width: 130px;
+            transition: filter 0.3s ease;
+        }
+
+        .form-logo:hover {
+            filter: drop-shadow(0 0 8px var(--primary-green));
+        }
+
+        .common-text h2 {
+            font-size: 2.2rem;
+            color: var(--dark-green);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .common-text p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+        }
+
+        /* Input Form Groups Layout */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--dark-green);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: -10px;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .input-group i:not(.toggle-password) {
+            position: absolute;
+            left: 16px;
+            color: var(--primary-green);
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            border: 1px solid #dcdde1;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: var(--primary-green);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.12);
+        }
+
+        .input-group i.toggle-password {
+            position: absolute;
+            right: 16px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .input-group i.toggle-password:hover {
+            color: var(--primary-green);
+        }
+
+        /* Options Links Setup */
+        .forgot-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: -6px;
+        }
+
+        .forgot {
+            font-size: 0.85rem;
+            color: var(--primary-green);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .forgot:hover {
+            color: var(--dark-green);
+            text-decoration: underline;
+        }
+
+        /* Standard Submits Alignment */
+        button[type="submit"] {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, var(--primary-green) 0%, var(--dark-green) 100%);
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(46, 125, 50, 0.25);
+            transition: all 0.3s ease;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(46, 125, 50, 0.35);
+        }
+
+        .switch-prompt {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: 15px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .switch-prompt span {
+            color: var(--primary-green);
+            font-weight: 600;
+        }
+
+        .switch-prompt span:hover {
+            text-decoration: underline;
+        }
+
+        .btn-home-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .btn-home-link:hover {
+            color: var(--primary-green);
+        }
+
+        /* Error Banner Handling */
+        .error {
+            color: #c0392b;
+            background-color: #fdf2f0;
+            border-left: 4px solid #e74c3c;
+            padding: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .error:not(:empty) {
+            display: block;
+        }
+
+        /* ==========================================================================
+           VISUAL INFO DISPLAY AREA ANIMATIONS
+           ========================================================================== */
+        .overlay-content {
+            position: relative;
+            z-index: 5;
+            text-align: center;
+            max-width: 320px;
+        }
+
+        .overlay-content h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .overlay-content p {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.75);
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+
+        .btn-panel-toggle {
+            background: transparent;
+            border: 2px solid #ffffff;
+            padding: 12px 30px;
+            border-radius: 30px;
+            color: #ffffff;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-panel-toggle:hover {
+            background-color: #ffffff;
+            color: var(--dark-green);
+        }
+
+        /* Interlocking Strategic Hub Orbit Animation decoration */
+        .orbit-decoration {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border: 2px dashed rgba(197, 168, 128, 0.2);
+            border-radius: 50%;
+            top: -100px;
+            right: -100px;
+            animation: spin 30s infinite linear;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Container View Mode Management States */
+        .form-view-container {
+            width: 100%;
+        }
+        
+        .signup-form-view {
+            display: none;
+        }
+
+        /* ==========================================================================
+           RESPONSIVE VIEWPORT BREAKDOWN (MOBILE VIEWS ENGINE)
+           ========================================================================== */
+        @media (max-width: 868px) {
+            body {
+                padding: 10px;
+                align-items: flex-start;
+            }
+
+            .auth-wrapper {
+                flex-direction: column;
+                min-height: auto;
+                max-width: 540px;
+                border-radius: 16px;
+            }
+
+            .form-side {
+                padding: 30px 24px;
+                transform: none !important;
+            }
+
+            .visual-side {
+                display: none; /* Safely hide desktop slider overlays on responsive layout */
+            }
+
+            .auth-wrapper.signup-mode .form-side {
+                transform: none;
+            }
+
+            .signup-form-view.active {
+                display: block;
+            }
+
+            .login-form-view.hidden {
+                display: none;
+            }
+
+            .common-text h2 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="auth-wrapper" id="authWrapper">
+        
+        <div class="form-side" data-aos="fade-right">
+            
+            <div class="form-logo-container">
+                <a href="index.html">
+                    <img src="./assets/green.webp" alt="Stackly Consultancy Logo" class="form-logo">
+                </a>
+            </div>
+
+            <div class="form-view-container login-form-view" id="loginView">
+                <div class="common-text">
+                    <h2>Welcome Back</h2>
+                    <p>Access your corporate consulting dashboard and pipelines.</p>
+                </div>
+
+                <form id="loginForm">
+                    <label>Enterprise Role</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-user-tie"></i>
+                        <select id="loginRole" required>
+                            <option value="" disabled selected>Select execution clearance role level</option>
+                            <option value="admin">Admin</option>
+                            <option value="client">Client</option>
+                        </select>
+                    </div>
+
+                    <label>Email Address</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="loginEmail" placeholder="corporate@gmail.com" 
+                               pattern="[a-zA-Z0-9._%+-]+@gmail\.com$" required>
+                    </div>
+
+                    <label>Security Password</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="loginPassword" class="password-field" placeholder="Enter security parameter" required> 
+                        <i class="fa-solid fa-eye toggle-password"></i>
+                    </div>
+
+                    <div class="forgot-container">
+                        <a href="404.html" class="forgot">Forgot Password?</a>
+                    </div>
+                    
+                    <div class="error" id="loginError"></div>
+
+                    <button type="submit">Initialize Login</button>
+                </form>
+
+                <div class="switch-prompt" onclick="toggleMode(true)">Don't have an account? <span>Sign Up</span></div>
+                <a href="index.html" class="btn-home-link"><i class="fa-solid fa-house"></i> Return to Main Hub</a>
+            </div>
+
+            <div class="form-view-container signup-form-view" id="signupView">
+                <div class="common-text">
+                    <h2>Create Account</h2>
+                    <p>Establish corporate parameters to launch partnerships.</p>
+                </div>
+
+                <form id="signupForm">
+                    <label>First Name</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="signupFirstName" placeholder="First Name" pattern="[A-Za-z]+" required>
+                    </div>
+
+                    <label>Last Name</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="signupLastName" placeholder="Last Name" pattern="[A-Za-z]+" required>
+                    </div>
+
+                    <label>Enterprise Role</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-user-tie"></i>
+                        <select id="signupRole" required>
+                            <option value="" disabled selected>Select execution clearance role level</option>
+                            <option value="admin">Admin</option>
+                            <option value="client">Client</option>
+                        </select>
+                    </div>
+
+                    <label>Email Address</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="signupEmail" placeholder="corporate@gmail.com" 
+                               pattern="[a-zA-Z0-9._%+-]+@gmail\.com$" required>
+                    </div>
+
+                    <label>Create Password</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="signupPassword" class="password-field" placeholder="Minimum 8 characters" 
+                               pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*_=+-]).{8,}" required> 
+                        <i class="fa-solid fa-eye toggle-password"></i>
+                    </div>
+
+                    <label>Confirm Password</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="signupConfirmPassword" class="password-field" placeholder="Verify security parameter" required> 
+                        <i class="fa-solid fa-eye toggle-password"></i>
+                    </div>
+
+                    <div class="error" id="signupError"></div>
+
+                    <button type="submit">Register Partnership</button>
+                </form>
+
+                <div class="switch-prompt" onclick="toggleMode(false)">Already have an account? <span>Login</span></div>
+                <a href="index.html" class="btn-home-link"><i class="fa-solid fa-house"></i> Return to Main Hub</a>
+            </div>
+
+        </div>
+
+        <div class="visual-side" data-aos="fade-left">
+            <div class="orbit-decoration"></div>
+            
+            <div class="overlay-content" id="overlayContent">
+                <h3>Architecting Corporate Velocity</h3>
+                <p>Gain absolute diagnostic data access. Elevate operational structures across global market spaces with Stackly analytics.</p>
+                <button class="btn-panel-toggle" id="panelToggleBtn" onclick="toggleModeBtn()">Initialize Setup</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 900,
+            easing: 'ease-in-out',
+            once: true,
+        });
+
+        const wrapper = document.getElementById('authWrapper');
+        const loginView = document.getElementById('loginView');
+        const signupView = document.getElementById('signupView');
+        const overlayTitle = document.querySelector('#overlayContent h3');
+        const overlayDesc = document.querySelector('#overlayContent p');
+        const panelToggleBtn = document.getElementById('panelToggleBtn');
+
+        let isSignupActive = false;
+
+        // Functional Sliding Engine Trigger
+        function toggleMode(targetSignup) {
+            isSignupActive = targetSignup;
+            updateInterfaceState();
+        }
+
+        function toggleModeBtn() {
+            isSignupActive = !isSignupActive;
+            updateInterfaceState();
+        }
+
+        function updateInterfaceState() {
+            if (isSignupActive) {
+                wrapper.classList.add('signup-mode');
+                loginView.style.display = 'none';
+                signupView.style.display = 'block';
+                
+                // Mobile state fallbacks
+                signupView.classList.add('active');
+                loginView.classList.add('hidden');
+
+                // Morph slide copy dynamically
+                overlayTitle.innerText = "Integrated Optimization";
+                overlayDesc.innerText = "Deploy modular management architecture frameworks built for long-term stakeholder scaling.";
+                panelToggleBtn.innerText = "Access Dashboard";
+            } else {
+                wrapper.classList.remove('signup-mode');
+                signupView.style.display = 'none';
+                loginView.style.display = 'block';
+                
+                // Mobile state fallbacks
+                signupView.classList.remove('active');
+                loginView.classList.remove('hidden');
+
+                // Morph slide copy dynamically
+                overlayTitle.innerText = "Architecting Corporate Velocity";
+                overlayDesc.innerText = "Gain absolute diagnostic data access. Elevate operational structures across global market spaces with Stackly analytics.";
+                panelToggleBtn.innerText = "Initialize Setup";
+            }
+            
+            // Flush errors on view switch
+            document.getElementById('signupError').innerText = "";
+            document.getElementById('loginError').innerText = "";
+        }
+
+        // Global Password Visibility Eye Toggle Handler
+        document.querySelectorAll('.toggle-password').forEach(toggleIcon => {
+            toggleIcon.addEventListener('click', function() {
+                const passwordInput = this.parentElement.querySelector('.password-field');
+                
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    this.classList.remove('fa-eye');
+                    this.classList.add('fa-eye-slash');
+                } else {
+                    passwordInput.type = 'password';
+                    this.classList.remove('fa-eye-slash');
+                    this.classList.add('fa-eye');
+                }
+            });
+        });
+
+        // Form Validation Rules Injection Engine (Login)
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            const errorDiv = document.getElementById('loginError');
+            errorDiv.innerText = ""; 
+
+            const userEmail = document.getElementById('loginEmail').value;
+            const selectedRole = document.getElementById('loginRole').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!userEmail.endsWith('@gmail.com')) {
+                e.preventDefault();
+                errorDiv.innerText = "Access Denied: Only valid corporate @gmail.com accounts allowed.";
+                return;
+            }
+
+            const strongPasswordRegex = /(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*_=+-]).{8,}/;
+            if (!strongPasswordRegex.test(password)) {
+                e.preventDefault();
+                errorDiv.innerText = "Security mismatch: Review structural constraint pattern metrics.";
+                return;
+            }
+
+            e.preventDefault();
+            localStorage.setItem('currentUserEmail', userEmail);
+
+            if (selectedRole === 'admin') {
+                window.location.href = './admin.html'; 
+            } else if (selectedRole === 'client') {
+                window.location.href = 'client.html'; 
+            }
+        });
+
+        // Form Validation Rules Injection Engine (Signup)
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            const errorDiv = document.getElementById('signupError');
+            errorDiv.innerText = ""; 
+
+            const firstName = document.getElementById('signupFirstName').value;
+            const lastName = document.getElementById('signupLastName').value;
+            const userEmail = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+            const alphaRegex = /^[A-Za-z]+$/;
+            if (!alphaRegex.test(firstName) || !alphaRegex.test(lastName)) {
+                e.preventDefault();
+                errorDiv.innerText = "Format Error: Character parameters only contain literal alphabet sets.";
+                return;
+            }
+
+            if (!userEmail.endsWith('@gmail.com')) {
+                e.preventDefault();
+                errorDiv.innerText = "Access Denied: Registration maps to standard @gmail.com targets.";
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                errorDiv.innerText = "Security mismatch: Password confirmation field does not match.";
+                return;
+            }
+
+            e.preventDefault();
+            
+            localStorage.setItem('currentUser', firstName);
+            localStorage.setItem('currentUserEmail', userEmail);
+
+            alert("Partnership profile authenticated! Please access dashboard view.");
+            toggleMode(false);
+            
+            document.getElementById('loginEmail').value = userEmail;
+            document.getElementById('signupForm').reset();
+        });
+    </script>
+</body>
+
+</html>
